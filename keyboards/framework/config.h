@@ -84,6 +84,14 @@
 #    define FRAMEWORK_RGB_SHUTDOWN_DELAY_MS 1000
 #endif
 
+// Power saving: Turn the keyboard backlight (white and RGB) off after this
+// many milliseconds without a keypress. The next keypress turns it back on.
+// 0 disables the timeout (default, same behavior as before).
+// For example 5 minutes: (5 * 60 * 1000)
+#ifndef FRAMEWORK_BACKLIGHT_TIMEOUT_MS
+#    define FRAMEWORK_BACKLIGHT_TIMEOUT_MS 0
+#endif
+
 // Power saving (experimental): The quick "is any key pressed" check that
 // runs before a full matrix scan samples a row that reads low again, up to
 // this many times, and only does the full scan if it's still low. Without it
