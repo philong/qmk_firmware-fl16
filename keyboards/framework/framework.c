@@ -41,6 +41,61 @@ void keyboard_pre_init_kb(void) {
     gpio_set_pin_input(SLEEP_GPIO);
 }
 
+#ifdef RGB_MATRIX_ENABLE
+// Mirrors the state of the SDB pin. Set high in keyboard_pre_init_kb
+static bool     rgb_driver_on  = true;
+static uint32_t rgb_dark_since = 0;
+
+/**
+ * Turn the IS31FL3743A LED controller(s) on or off via the SDB pin.
+ *
+ * In hardware shutdown the controller draws only a few uA instead of several
+ * mA, even when all LEDs are off.
+ */
+static void rgb_driver_power(bool on) {
+    if (on == rgb_driver_on) {
+        return;
+    }
+    rgb_driver_on = on;
+
+    if (on) {
+        gpio_write_pin_high(IS31FL3743A_ENABLE_GPIO);
+        // The controller keeps its configuration in hardware shutdown, that's
+        // what the suspend handling relied on already. But PWM writes that
+        // happened while it was shut down might have been dropped. Force
+        // re-sending the full PWM buffer on the next flush to be safe.
+        is31fl3743a_mark_pwm_buffers_dirty();
+    } else {
+        gpio_write_pin_low(IS31FL3743A_ENABLE_GPIO);
+    }
+}
+#endif
+
+/**
+ * Runs once per main loop iteration, after keyboard_task.
+ */
+void housekeeping_task_kb(void) {
+#if defined(RGB_MATRIX_ENABLE) && !defined(FRAMEWORK_NO_RGB_AUTO_SHUTDOWN)
+    // While suspended, the controller is kept off by suspend_power_down_kb
+    if (!is_suspended) {
+        // RGB matrix renders new values into the PWM buffer in one main loop
+        // iteration and flushes them over I2C in a later one. So this turns
+        // the controller back on before the new values are sent to it.
+        //
+        // Checking the PWM buffer, the data that's sent to the controller,
+        // covers all reasons for the LEDs being dark: RGB disabled,
+        // brightness 0, RGB_MATRIX_TIMEOUT, solid black, ...
+        if (!is31fl3743a_pwm_buffers_all_zero()) {
+            rgb_dark_since = timer_read32();
+            rgb_driver_power(true);
+        } else if (rgb_driver_on && timer_elapsed32(rgb_dark_since) > FRAMEWORK_RGB_SHUTDOWN_DELAY_MS) {
+            // Delay to avoid toggling on every frame of animations that briefly go dark (e.g. breathing)
+            rgb_driver_power(false);
+        }
+    }
+#endif
+}
+
 /**
  * Called by QMK when the keyboard suspends
  */
@@ -51,7 +106,7 @@ void suspend_power_down_kb(void) {
 
 #ifdef RGB_MATRIX_ENABLE
 #  ifndef NO_SUSPEND_POWER_DOWN
-  gpio_write_pin_low(IS31FL3743A_ENABLE_GPIO);
+  rgb_driver_power(false);
 #  endif
 #endif
 }
@@ -66,7 +121,9 @@ void suspend_wakeup_init_kb(void) {
 
 #ifdef RGB_MATRIX_ENABLE
 #  ifndef NO_SUSPEND_POWER_DOWN
-    gpio_write_pin_high(IS31FL3743A_ENABLE_GPIO);
+    rgb_driver_power(true);
+    // Give the RGB effect time to render before deciding it's dark
+    rgb_dark_since = timer_read32();
 #  endif
 #endif
 }
