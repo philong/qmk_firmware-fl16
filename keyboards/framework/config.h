@@ -70,6 +70,16 @@
 #    define FRAMEWORK_RGB_SHUTDOWN_DELAY_MS 1000
 #endif
 
+// Power saving (experimental): The quick "is any key pressed" check that
+// runs before a full matrix scan samples a row that reads low again, up to
+// this many times, and only does the full scan if it's still low. Without it
+// the unsettled first sample of one row on the Macropad causes a needless
+// full scan about 9 out of 10 times. 0 disables it (default, same behavior as
+// before). Detection of real keypresses with it is not validated.
+#ifndef FRAMEWORK_QUICK_CHECK_REREADS
+#    define FRAMEWORK_QUICK_CHECK_REREADS 0
+#endif
+
 // Prototype for Framework Laptop 16 with Raspberry Pi Pico
 // It'll disable column drive because we need to remap some pins to there
 // SDB is mapped to GP22
