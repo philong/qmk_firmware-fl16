@@ -104,6 +104,12 @@ void is31fl3743a_update_scaling_registers(uint8_t index);
 
 void is31fl3743a_flush(void);
 
+// True if every LED is currently set to off in the PWM buffers
+bool is31fl3743a_pwm_buffers_all_zero(void);
+// Force the next flush to re-send the full PWM buffers, e.g. after the
+// controller was in hardware shutdown
+void is31fl3743a_mark_pwm_buffers_dirty(void);
+
 #define IS31FL3743A_PDR_0_OHM 0b000          // No pull-down resistor
 #define IS31FL3743A_PDR_0K5_OHM_SW_OFF 0b001 // 0.5 kOhm resistor in SWx off time
 #define IS31FL3743A_PDR_1K_OHM_SW_OFF 0b010  // 1 kOhm resistor in SWx off time

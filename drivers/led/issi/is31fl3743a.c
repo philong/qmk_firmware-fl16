@@ -254,3 +254,20 @@ void is31fl3743a_flush(void) {
         is31fl3743a_update_pwm_buffers(i);
     }
 }
+
+bool is31fl3743a_pwm_buffers_all_zero(void) {
+    for (uint8_t i = 0; i < IS31FL3743A_DRIVER_COUNT; i++) {
+        for (uint8_t j = 0; j < IS31FL3743A_PWM_REGISTER_COUNT; j++) {
+            if (driver_buffers[i].pwm_buffer[j]) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+void is31fl3743a_mark_pwm_buffers_dirty(void) {
+    for (uint8_t i = 0; i < IS31FL3743A_DRIVER_COUNT; i++) {
+        driver_buffers[i].pwm_buffer_dirty = true;
+    }
+}
