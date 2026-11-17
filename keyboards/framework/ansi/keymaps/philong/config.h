@@ -19,3 +19,22 @@
 
 // Oneshot mods set by the punctuation mod expire if unused
 #define ONESHOT_TIMEOUT 2000
+
+// Power saving options from fl16-power that are off by default, enabled for
+// testing. Remove a block to fall back to the default if something breaks.
+// Gate GPIO/pad/SIO, DMA and UART clocks during WFI while awake
+#define FRAMEWORK_AWAKE_CLOCK_GATING_LEAN
+// Also gate GPIO/pad/SIO, PWM, DMA and UART clocks during WFI in suspend
+#define FRAMEWORK_SUSPEND_CLOCK_GATING_LEAN
+// Re-sample a row once in the quick any-key check before doing a full scan.
+// The keyboard's config.h already set the defaults, so #undef first.
+#undef FRAMEWORK_QUICK_CHECK_REREADS
+#define FRAMEWORK_QUICK_CHECK_REREADS 1
+// Scan every 8 ms instead of 1 ms after 5 s without a keypress
+#undef FRAMEWORK_IDLE_SCAN_INTERVAL_US
+#define FRAMEWORK_IDLE_SCAN_INTERVAL_US 8000
+// Run the RP2040 at 48 MHz instead of 125 MHz. Watch for white backlight whine.
+#define FRAMEWORK_SYS_CLOCK_48MHZ
+// Read the matrix ADC by polling instead of through the ChibiOS driver. If
+// keys are misread, raise FRAMEWORK_FAST_ADC_SETTLE_CYCLES (default 64).
+#define FRAMEWORK_FAST_ADC
