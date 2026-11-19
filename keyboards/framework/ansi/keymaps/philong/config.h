@@ -20,6 +20,9 @@
 // Oneshot mods set by the punctuation mod expire if unused
 #define ONESHOT_TIMEOUT 2000
 
+// Send HID System Display Toggle Int/Ext Mode (usage 0xB5) instead of WIN+P
+#define FRAMEWORK_DISPLAY_TOGGLE_HID
+
 // Power saving options from fl16-power that are off by default, enabled for
 // testing. Remove a block to fall back to the default if something breaks.
 // Gate GPIO/pad/SIO, DMA and UART clocks during WFI while awake
