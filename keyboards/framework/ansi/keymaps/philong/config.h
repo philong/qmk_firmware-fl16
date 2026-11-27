@@ -41,3 +41,6 @@
 // Read the matrix ADC by polling instead of through the ChibiOS driver. If
 // keys are misread, raise FRAMEWORK_FAST_ADC_SETTLE_CYCLES (default 64).
 #define FRAMEWORK_FAST_ADC
+// Turn off keyboard backlight (white and RGB) after 30 s without a keypress
+#undef FRAMEWORK_BACKLIGHT_TIMEOUT_MS
+#define FRAMEWORK_BACKLIGHT_TIMEOUT_MS (30 * 1000)
